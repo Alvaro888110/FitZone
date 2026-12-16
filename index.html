@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FitZone | Tu gimnasio</title>
+<meta name="claude:search" content="Página web del gimnasio FitZone en español, con horario de clases por día, tarifas mensuales y formulario para pedir un día de prueba. Estilo deportivo en negro, amarillo y blanco, con un disco de pesas como motivo.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--on:#fff;--yellow:#ffd21f;--dark:#000;--line:#d6d6d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#141414;--ink:#fff;--line:#333}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#141414;--ink:#fff;--line:#333}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif}
+h1,h2,.big{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;line-height:1}
+h1{font-size:clamp(3.4rem,10vw,7rem)}h2{font-size:2.6rem;margin-bottom:20px}
+.w{max-width:1040px;margin:auto;padding:0 22px}
+header{background:var(--dark);color:var(--on);overflow:hidden}
+nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:18px}
+nav a{color:inherit;text-decoration:none;margin-left:16px}.logo{margin:0;font-size:2rem;color:var(--yellow);display:flex;align-items:center;gap:10px}
+.lema{font:800 1.8rem 'Barlow Condensed',sans-serif;color:var(--yellow)}
+.cinta{background:var(--yellow);color:var(--dark);text-align:center;padding:14px;font-size:1.6rem}
+.zona{border-left:6px solid var(--yellow);padding:4px 0 4px 16px}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}
+.zona,.coach{border:0;border-radius:14px;padding:24px;color:#fff;background:#000;border:2px solid #ffd21f}
+.zona:nth-child(even),.coach:nth-child(even){background:#ffd21f;color:#000}
+.coach b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#fff;color:#000;border:3px solid #000;font-size:1.8rem;margin-bottom:12px}
+.plan:first-child,.plan:last-child{border-color:var(--ink)}
+.cinta{background:#ffd21f}
+#lista li b{background:var(--yellow);color:#000;border-radius:6px;text-align:center}
+.hero .btn:hover{background:#fff}
+.cartel{margin-top:64px;background:repeating-linear-gradient(-45deg,#ffd21f 0 22px,#000 22px 44px);padding:16px;border-radius:14px}
+.cartel div{background:#000;color:#fff;text-align:center;padding:40px 20px;border-radius:6px}
+.cartel p{margin-bottom:14px}.cartel .big{font-size:clamp(2.8rem,9vw,5.5rem);color:#ffd21f}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:40px;padding-top:56px;padding-bottom:64px}
+.hero div:first-child{flex:1 1 380px}.hero p{max-width:42ch;margin:18px 0 26px}
+.plate{width:min(300px,75vw);aspect-ratio:1;border-radius:50%;background:var(--yellow);color:var(--dark);border:18px solid var(--on);box-shadow:inset 0 0 0 30px var(--yellow),inset 0 0 0 34px var(--dark);display:grid;place-items:center;font-size:5rem}
+.btn{display:inline-block;background:var(--yellow);color:var(--dark);border:0;border-radius:6px;padding:12px 22px;font:600 1rem Barlow,sans-serif;text-decoration:none;cursor:pointer}
+section{padding-top:64px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 16px;font:inherit;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--yellow);color:var(--dark);border-color:var(--yellow)}
+li{display:grid;grid-template-columns:70px 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}ul{list-style:none;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.plan{background:var(--card);padding:26px;border-radius:10px;border-top:8px solid var(--line)}
+.plan.best{border-color:var(--yellow)}.big{font-size:3.6rem}
+form{display:grid;gap:12px;max-width:460px}
+input{width:100%;padding:12px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+footer{margin-top:64px;background:var(--dark);color:var(--on);padding:28px 0}
+</style>
+</head>
+<body>
+<header>
+<nav class="w"><p class="big logo"><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffd21f" d="M24 1l20 11.5v23L24 47 4 35.500v-23z"/><path fill="#000" d="M27 8L13 27h9l-2 13 15-20h-9z"/></svg>FitZone</p><div><a href="#clases">Clases</a><a href="#tarifas">Tarifas</a><a href="#prueba">Prueba gratis</a></div></nav>
+<div class="w hero">
+<div><h1>Tu fuerza empieza aquí</h1><p class="lema">Tu zona. Tu ritmo. Tu fuerza.</p><p>Sala de musculación, cardio y clases en grupo con monitores que te enseñan a entrenar bien, sea tu primer día o tu décimo año.</p><a class="btn" href="#prueba">Pedir mi día gratis</a></div>
+<div class="plate big" aria-hidden="true">20 kg</div>
+</div>
+</header>
+<div class="cinta big" style="font-size:1.6rem">Musculación, cardio y clases en grupo, los siete días de la semana</div>
+<main class="w">
+<section><h2>Seis zonas para entrenar</h2><div class="grid">
+<div class="zona"><h3>Zona de fuerza</h3><p>Racks, barras, discos y mancuernas para progresar a tu nivel.</p></div>
+<div class="zona"><h3>Zona de cardio</h3><p>Cintas, bicicletas, remos y elípticas para ganar resistencia.</p></div>
+<div class="zona"><h3>Sala de clases</h3><p>Sesiones guiadas en grupo, del yoga al boxeo.</p></div>
+<div class="zona"><h3>Zona funcional</h3><p>Kettlebells, cuerdas, cajones y TRX para moverte con libertad.</p></div>
+<div class="zona"><h3>Zona de boxeo</h3><p>Sacos y espacio para practicar técnica y ganar fondo.</p></div>
+<div class="zona"><h3>Zona de estiramientos</h3><p>Colchonetas y rodillos para calentar y soltar al terminar.</p></div>
+</div></section>
+<section><h2>Cómo empezar</h2><ul>
+<li><b>1</b><span>Pide tu día gratis y ven a conocernos.</span></li>
+<li><b>2</b><span>Un monitor revisa contigo tus objetivos.</span></li>
+<li><b>3</b><span>Elige tu tarifa y empieza tu rutina.</span></li>
+</ul></section>
+<section id="clases"><h2>Clases de la semana</h2><div class="tabs" id="tabs"></div><ul id="lista"></ul></section>
+<section><h2>Nuestros monitores</h2><div class="grid">
+<div class="coach"><b>L</b><h3>Laura</h3><p>Funcional y body pump.</p></div>
+<div class="coach"><b>M</b><h3>Marcos</h3><p>Spinning y cross training.</p></div>
+<div class="coach"><b>A</b><h3>Ana</h3><p>Yoga y pilates.</p></div>
+<div class="coach"><b>D</b><h3>Dani</h3><p>Boxeo y cross training.</p></div>
+</div></section>
+<aside class="cartel"><div><p class="big">Matrícula gratis en enero</p><p>Empieza el año en tu zona. Completa por 39 € al mes.</p><a class="btn" href="#prueba">Pedir mi día gratis</a></div></aside>
+<section id="tarifas"><h2>Tarifas</h2><div class="grid">
+<div class="plan"><h3>Básica</h3><p class="big">29 €</p><p>al mes. Sala de musculación y cardio.</p></div>
+<div class="plan best"><h3>Completa (la más elegida)</h3><p class="big">39 €</p><p>al mes. Sala y todas las clases en grupo.</p></div>
+<div class="plan"><h3>Premium</h3><p class="big">59 €</p><p>al mes. Todo lo anterior y un plan con entrenador personal.</p></div>
+</div></section>
+<section><h2>Preguntas frecuentes</h2>
+<details><summary>¿Necesito experiencia?</summary><p>No. Los monitores te enseñan cada ejercicio desde el principio.</p></details>
+<details><summary>¿Qué tengo que llevar?</summary><p>Ropa cómoda, zapatillas deportivas, toalla y agua.</p></details>
+<details><summary>¿Puedo ir a las clases con la tarifa Básica?</summary><p>La tarifa Básica incluye sala. Las clases están en Completa y Premium.</p></details>
+</section>
+<section id="prueba"><h2>Prueba un día gratis</h2>
+<form id="f"><label>Nombre<input required autocomplete="name"></label><label>Correo<input type="email" required autocomplete="email"></label><button class="btn">Pedir mi día gratis</button><p id="ok" role="status"></p></form>
+</section>
+</main>
+<footer><div class="w"><p class="big">FitZone</p><p class="lema">Tu zona. Tu ritmo. Tu fuerza.</p><p>Calle Ejemplo 12, tu ciudad · 900 000 000</p><p>Lunes a viernes de 7:00 a 23:00. Sábados y domingos de 9:00 a 15:00.</p></div></footer>
+<script>
+const dias={Lunes:[['08:00','Funcional','Laura'],['18:00','Spinning','Marcos'],['20:00','Yoga','Ana']],Martes:[['09:00','Pilates','Ana'],['19:00','Cross training','Marcos']],Miércoles:[['08:00','Spinning','Marcos'],['18:00','Body pump','Laura']],Jueves:[['09:00','Yoga','Ana'],['19:00','Boxeo','Dani']],Viernes:[['08:00','Funcional','Laura'],['18:00','Zumba','Sara']],Sábado:[['10:00','Cross training','Dani']]};
+const tabs=document.getElementById('tabs'),lista=document.getElementById('lista');
+function ver(d){lista.innerHTML=dias[d].map(c=>`<li><b>${c[0]}</b><span>${c[1]}</span><span>${c[2]}</span></li>`).join('');for(const b of tabs.children)b.setAttribute('aria-pressed',b.textContent===d)}
+for(const d in dias){const b=document.createElement('button');b.textContent=d;b.onclick=()=>ver(d);tabs.append(b)}
+ver('Lunes');
+document.getElementById('f').onsubmit=e=>{e.preventDefault();document.getElementById('ok').textContent='Esto es una demostración: la solicitud todavía no se envía a ningún sitio.'};
+</script>
+</body>
+</html>
