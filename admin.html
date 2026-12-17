@@ -1,0 +1,21 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>FitZone | Gestión</title>
+<style>body{margin:0;background:#000;color:#fff;font:16px/1.5 system-ui,sans-serif;padding:20px}h1,h2{color:#ffd21f}input,select{padding:8px;margin:3px;max-width:100%}button{background:#ffd21f;color:#000;border:0;border-radius:5px;padding:8px 14px;margin:3px;font-weight:600;cursor:pointer}.fila{border-bottom:1px solid #333;padding:8px 0}.tabla{overflow-x:auto}</style></head><body>
+<h1>FitZone · Gestión</h1><form id="login"><input name="email" type="email" placeholder="Correo" required><input name="password" type="password" placeholder="Contraseña" required><button>Entrar</button></form><p id="msg" role="status"></p><nav id="nav"></nav><main id="m"></main>
+<script>
+const B='https://nzverxohubloqaiceach.supabase.co',K='sb_publishable_N2L8qNT6KUc3-NBbwTCeMg_cIyP7Xf3';let token='';
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(q,method='GET',body){const r=await fetch(B+'/rest/v1/'+q,{method,headers:{apikey:K,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:body&&JSON.stringify(body)});if(!r.ok)throw new Error((await r.json()).message);const d=await r.json();if(method!=='GET'&&!d.length)throw new Error('Sin permiso para hacer ese cambio');return d}
+const T={tarifas:{campos:['nombre','precio','descripcion'],editar:1},descuentos:{campos:['nombre','porcentaje','tarifa_id','activo'],editar:1},clases:{campos:['dia','dia_orden','hora','nombre','monitor_id','plazas'],editar:1},reservas:{campos:['fecha','clase_id','nombre','email']},solicitudes:{campos:['creado_en','nombre','email']}};
+let refs={};
+function campo(c,v){const r=refs[c];if(r)return `<select name="${c}">${r.map(o=>`<option value="${o.id}"${o.id===v?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select>`;if(c==='activo')return `<label><input type="checkbox" name="${c}"${v===false?'':' checked'}>activo</label>`;return `<input name="${c}" placeholder="${c}" value="${esc(v)}" required>`}
+async function ver(n){const t=T[n];$('msg').textContent='';
+const [filas,ta,mo]=await Promise.all([api(n+'?select=*&order=id'),api('tarifas?select=id,nombre'),api('monitores?select=id,nombre')]);refs={tarifa_id:ta,monitor_id:mo};
+const fila=f=>`<form class="fila" data-id="${f.id??''}">${t.campos.map(c=>t.editar?campo(c,f[c]):`<span>${esc(f[c])}</span> · `).join('')}${t.editar?'<button>'+(f.id?'Guardar':'Añadir')+'</button>':''}${f.id?'<button type="button" class="x">Borrar</button>':''}</form>`;
+$('m').innerHTML=`<h2>${n}</h2><div class="tabla">${filas.map(fila).join('')||'<p>No hay datos.</p>'}${t.editar?'<h3>Nuevo</h3>'+fila({}):''}</div>`;
+for(const f of $('m').querySelectorAll('form')){const id=f.dataset.id;
+f.onsubmit=e=>{e.preventDefault();const d={};for(const c of t.campos){const el=f.elements[c];d[c]=c==='activo'?el.checked:el.value}hacer(n,()=>id?api(n+'?id=eq.'+id,'PATCH',d):api(n,'POST',d))};
+const x=f.querySelector('.x');if(x)x.onclick=()=>{if(x.dataset.ok)hacer(n,()=>api(n+'?id=eq.'+id,'DELETE'));else{x.dataset.ok=1;x.textContent='¿Seguro? Pulsa otra vez'}}}}
+async function hacer(n,f){try{await f();await ver(n);$('msg').textContent='Guardado.'}catch(e){$('msg').textContent='Error: '+e.message}}
+$('login').onsubmit=async e=>{e.preventDefault();const f=e.target;const r=await fetch(B+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:f.elements.email.value,password:f.elements.password.value})});const d=await r.json();if(!r.ok){$('msg').textContent='Correo o contraseña incorrectos.';return}
+token=d.access_token;f.hidden=true;for(const n in T){const b=document.createElement('button');b.textContent=n;b.onclick=()=>ver(n).catch(e=>$('msg').textContent='Error: '+e.message);$('nav').append(b)}$('nav').firstChild.click()};
+</script></body></html>

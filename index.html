@@ -46,13 +46,13 @@ li{display:grid;grid-template-columns:70px 1fr auto;gap:12px;padding:14px 0;bord
 .plan{background:var(--card);padding:26px;border-radius:10px;border-top:8px solid var(--line)}
 .plan.best{border-color:var(--yellow)}.big{font-size:3.6rem}
 form{display:grid;gap:12px;max-width:460px}
-input{width:100%;padding:12px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+input,select{width:100%;padding:12px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
 footer{margin-top:64px;background:var(--dark);color:var(--on);padding:28px 0}
 </style>
 </head>
 <body>
 <header>
-<nav class="w"><p class="big logo"><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffd21f" d="M24 1l20 11.5v23L24 47 4 35.500v-23z"/><path fill="#000" d="M27 8L13 27h9l-2 13 15-20h-9z"/></svg>FitZone</p><div><a href="#clases">Clases</a><a href="#tarifas">Tarifas</a><a href="#prueba">Prueba gratis</a></div></nav>
+<nav class="w"><p class="big logo"><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffd21f" d="M24 1l20 11.5v23L24 47 4 35.500v-23z"/><path fill="#000" d="M27 8L13 27h9l-2 13 15-20h-9z"/></svg>FitZone</p><div><a href="#clases">Clases</a><a href="#reservar">Reservar</a><a href="#tarifas">Tarifas</a><a href="#prueba">Prueba gratis</a></div></nav>
 <div class="w hero">
 <div><h1>Tu fuerza empieza aquí</h1><p class="lema">Tu zona. Tu ritmo. Tu fuerza.</p><p>Sala de musculación, cardio y clases en grupo con monitores que te enseñan a entrenar bien, sea tu primer día o tu décimo año.</p><a class="btn" href="#prueba">Pedir mi día gratis</a></div>
 <div class="plate big" aria-hidden="true">20 kg</div>
@@ -80,6 +80,9 @@ footer{margin-top:64px;background:var(--dark);color:var(--on);padding:28px 0}
 <div class="coach"><b>A</b><h3>Ana</h3><p>Yoga y pilates.</p></div>
 <div class="coach"><b>D</b><h3>Dani</h3><p>Boxeo y cross training.</p></div>
 </div></section>
+<section id="reservar"><h2>Reserva tu clase</h2><form id="r">
+<label>Clase<select name="clase" required></select></label><label>Nombre<input name="nombre" maxlength="100" required autocomplete="name"></label><label>Correo<input name="email" type="email" maxlength="200" required autocomplete="email"></label>
+<button class="btn">Reservar plaza</button><p id="rok" role="status"></p></form></section>
 <aside class="cartel"><div><p class="big">Matrícula gratis en enero</p><p>Empieza el año en tu zona. Completa por 39 € al mes.</p><a class="btn" href="#prueba">Pedir mi día gratis</a></div></aside>
 <section id="tarifas"><h2>Tarifas</h2><div class="grid">
 <div class="plan"><h3>Básica</h3><p class="big">29 €</p><p>al mes. Sala de musculación y cardio.</p></div>
@@ -108,13 +111,21 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 async function leer(q){const r=await fetch(URL_API+q,{headers:{apikey:CLAVE}});if(!r.ok)throw new Error(r.status);return r.json()}
 function pintar(titulo,filas,html){const h=[...document.querySelectorAll('h2')].find(e=>e.textContent.includes(titulo));if(h&&filas.length)h.parentElement.querySelector('.grid').innerHTML=filas.map(html).join('')}
 async function cargar(){
-const [z,m,c,t]=await Promise.all([leer('zonas?select=*&order=id'),leer('monitores?select=*&order=id'),leer('clases?select=dia,hora,nombre,monitores(nombre)&order=dia_orden,hora'),leer('tarifas?select=*&order=id')]);
+const [z,m,c,t]=await Promise.all([leer('zonas?select=*&order=id'),leer('monitores?select=*&order=id'),leer('clases?select=id,dia,dia_orden,hora,nombre,monitores(nombre)&order=dia_orden,hora'),leer('tarifas?select=*&order=id')]);
+const desc=await leer('descuentos?select=tarifa_id,porcentaje&activo=is.true').catch(()=>[]);opciones(c);
 pintar('zonas',z,x=>`<div class="zona"><h3>${esc(x.nombre)}</h3><p>${esc(x.descripcion)}</p></div>`);
 pintar('monitores',m,x=>`<div class="coach"><b>${esc(x.nombre[0])}</b><h3>${esc(x.nombre)}</h3><p>${esc(x.especialidad)}</p></div>`);
-pintar('Tarifas',t,(x,i)=>`<div class="plan${i===1?' best':''}"><h3>${esc(x.nombre)}</h3><p class="big">${Number(x.precio).toLocaleString('es-ES')} €</p><p>${esc(x.descripcion)}</p></div>`);
+pintar('Tarifas',t,(x,i)=>{const d=Math.max(0,...desc.filter(y=>y.tarifa_id===x.id).map(y=>y.porcentaje)),eur=n=>n.toLocaleString('es-ES',{maximumFractionDigits:2})+' €',p=Number(x.precio);return `<div class="plan${i===1?' best':''}"><h3>${esc(x.nombre)}</h3><p class="big">${eur(p*(100-d)/100)}</p>${d?`<p><s>${eur(p)}</s> <b>-${d}%</b></p>`:''}<p>${esc(x.descripcion)}</p></div>`});
 if(c.length){dias={};for(const x of c)(dias[x.dia]??=[]).push([esc(x.hora.slice(0,5)),esc(x.nombre),esc(x.monitores.nombre)]);
 tabs.innerHTML='';for(const d in dias){const b=document.createElement('button');b.textContent=d;b.onclick=()=>ver(d);tabs.append(b)}ver(Object.keys(dias)[0])}
 }
+function opciones(c){const ahora=new Date(),lista=c.map(x=>{const f=new Date(),[h,m]=x.hora.split(':');f.setDate(f.getDate()+(x.dia_orden-(f.getDay()||7)+7)%7);f.setHours(h,m,0,0);if(f<=ahora)f.setDate(f.getDate()+7);return{x,f}}).sort((a,b)=>a.f-b.f);
+document.querySelector('#r select').innerHTML=lista.map(({x,f})=>`<option value="${x.id}|${f.toLocaleDateString('sv-SE')}">${esc(x.dia)} ${f.getDate()}/${f.getMonth()+1} · ${esc(x.hora.slice(0,5))} · ${esc(x.nombre)}</option>`).join('')}
+document.getElementById('r').onsubmit=async e=>{e.preventDefault();const f=e.target,m=document.getElementById('rok'),btn=f.querySelector('button'),[clase_id,fecha]=f.elements.clase.value.split('|');btn.disabled=true;m.textContent='Reservando…';
+try{const r=await fetch(URL_API+'reservas',{method:'POST',headers:{apikey:CLAVE,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({clase_id:+clase_id,fecha,nombre:f.elements.nombre.value.trim(),email:f.elements.email.value.trim()})});
+if(r.ok){m.textContent='¡Plaza reservada!'}else{const t=await r.text();m.textContent=t.includes('CLASE_COMPLETA')?'Esa clase está completa.':t.includes('23505')?'Ya tienes plaza en esa clase.':'No se ha podido reservar.'}}
+catch(err){m.textContent='No hay conexión. Inténtalo de nuevo.'}
+btn.disabled=false};
 cargar().catch(e=>console.error('No se pudo leer Supabase; se muestran los datos de ejemplo.',e));
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const f=e.target,ok=document.getElementById('ok'),btn=f.querySelector('button');btn.disabled=true;ok.textContent='Enviando…';
 try{const r=await fetch(URL_API+'solicitudes',{method:'POST',headers:{apikey:CLAVE,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({nombre:f.elements.nombre.value.trim(),email:f.elements.email.value.trim()})});if(!r.ok)throw new Error(r.status);f.reset();ok.textContent='¡Solicitud enviada! Te escribiremos pronto.'}
