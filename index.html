@@ -92,17 +92,34 @@ footer{margin-top:64px;background:var(--dark);color:var(--on);padding:28px 0}
 <details><summary>¿Puedo ir a las clases con la tarifa Básica?</summary><p>La tarifa Básica incluye sala. Las clases están en Completa y Premium.</p></details>
 </section>
 <section id="prueba"><h2>Prueba un día gratis</h2>
-<form id="f"><label>Nombre<input required autocomplete="name"></label><label>Correo<input type="email" required autocomplete="email"></label><button class="btn">Pedir mi día gratis</button><p id="ok" role="status"></p></form>
+<form id="f"><label>Nombre<input name="nombre" maxlength="100" required autocomplete="name"></label><label>Correo<input name="email" type="email" maxlength="200" required autocomplete="email"></label><button class="btn">Pedir mi día gratis</button><p id="ok" role="status"></p></form>
 </section>
 </main>
 <footer><div class="w"><p class="big">FitZone</p><p class="lema">Tu zona. Tu ritmo. Tu fuerza.</p><p>Calle Ejemplo 12, tu ciudad · 900 000 000</p><p>Lunes a viernes de 7:00 a 23:00. Sábados y domingos de 9:00 a 15:00.</p></div></footer>
 <script>
-const dias={Lunes:[['08:00','Funcional','Laura'],['18:00','Spinning','Marcos'],['20:00','Yoga','Ana']],Martes:[['09:00','Pilates','Ana'],['19:00','Cross training','Marcos']],Miércoles:[['08:00','Spinning','Marcos'],['18:00','Body pump','Laura']],Jueves:[['09:00','Yoga','Ana'],['19:00','Boxeo','Dani']],Viernes:[['08:00','Funcional','Laura'],['18:00','Zumba','Sara']],Sábado:[['10:00','Cross training','Dani']]};
+let dias={Lunes:[['08:00','Funcional','Laura'],['18:00','Spinning','Marcos'],['20:00','Yoga','Ana']],Martes:[['09:00','Pilates','Ana'],['19:00','Cross training','Marcos']],Miércoles:[['08:00','Spinning','Marcos'],['18:00','Body pump','Laura']],Jueves:[['09:00','Yoga','Ana'],['19:00','Boxeo','Dani']],Viernes:[['08:00','Funcional','Laura'],['18:00','Zumba','Sara']],Sábado:[['10:00','Cross training','Dani']]};
 const tabs=document.getElementById('tabs'),lista=document.getElementById('lista');
 function ver(d){lista.innerHTML=dias[d].map(c=>`<li><b>${c[0]}</b><span>${c[1]}</span><span>${c[2]}</span></li>`).join('');for(const b of tabs.children)b.setAttribute('aria-pressed',b.textContent===d)}
 for(const d in dias){const b=document.createElement('button');b.textContent=d;b.onclick=()=>ver(d);tabs.append(b)}
 ver('Lunes');
-document.getElementById('f').onsubmit=e=>{e.preventDefault();document.getElementById('ok').textContent='Esto es una demostración: la solicitud todavía no se envía a ningún sitio.'};
+const URL_API='https://nzverxohubloqaiceach.supabase.co/rest/v1/';
+const CLAVE='sb_publishable_N2L8qNT6KUc3-NBbwTCeMg_cIyP7Xf3';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function leer(q){const r=await fetch(URL_API+q,{headers:{apikey:CLAVE}});if(!r.ok)throw new Error(r.status);return r.json()}
+function pintar(titulo,filas,html){const h=[...document.querySelectorAll('h2')].find(e=>e.textContent.includes(titulo));if(h&&filas.length)h.parentElement.querySelector('.grid').innerHTML=filas.map(html).join('')}
+async function cargar(){
+const [z,m,c,t]=await Promise.all([leer('zonas?select=*&order=id'),leer('monitores?select=*&order=id'),leer('clases?select=dia,hora,nombre,monitores(nombre)&order=dia_orden,hora'),leer('tarifas?select=*&order=id')]);
+pintar('zonas',z,x=>`<div class="zona"><h3>${esc(x.nombre)}</h3><p>${esc(x.descripcion)}</p></div>`);
+pintar('monitores',m,x=>`<div class="coach"><b>${esc(x.nombre[0])}</b><h3>${esc(x.nombre)}</h3><p>${esc(x.especialidad)}</p></div>`);
+pintar('Tarifas',t,(x,i)=>`<div class="plan${i===1?' best':''}"><h3>${esc(x.nombre)}</h3><p class="big">${Number(x.precio).toLocaleString('es-ES')} €</p><p>${esc(x.descripcion)}</p></div>`);
+if(c.length){dias={};for(const x of c)(dias[x.dia]??=[]).push([esc(x.hora.slice(0,5)),esc(x.nombre),esc(x.monitores.nombre)]);
+tabs.innerHTML='';for(const d in dias){const b=document.createElement('button');b.textContent=d;b.onclick=()=>ver(d);tabs.append(b)}ver(Object.keys(dias)[0])}
+}
+cargar().catch(e=>console.error('No se pudo leer Supabase; se muestran los datos de ejemplo.',e));
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const f=e.target,ok=document.getElementById('ok'),btn=f.querySelector('button');btn.disabled=true;ok.textContent='Enviando…';
+try{const r=await fetch(URL_API+'solicitudes',{method:'POST',headers:{apikey:CLAVE,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({nombre:f.elements.nombre.value.trim(),email:f.elements.email.value.trim()})});if(!r.ok)throw new Error(r.status);f.reset();ok.textContent='¡Solicitud enviada! Te escribiremos pronto.'}
+catch(err){ok.textContent='No se ha podido enviar. Inténtalo de nuevo en unos minutos.'}
+btn.disabled=false};
 </script>
 </body>
 </html>
